@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quant Command Center | LO's Trading & Portfolio Suite</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js & KaTeX for LaTeX formulas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-chart-line brand-icon"></i>
+                <div class="brand-text">
+                    <h2>QUANT HUB</h2>
+                    <span>LO's Trading Suite</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="portfolio">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Portfolio & SIP (20k)</span>
+                </button>
+                <button class="nav-btn" data-tab="tradingview">
+                    <i class="fa-solid fa-chart-candlestick"></i>
+                    <span>TradingView Chart</span>
+                </button>
+                <button class="nav-btn" data-tab="finscreener">
+                    <i class="fa-solid fa-filter"></i>
+                    <span>FinScreener</span>
+                </button>
+                <button class="nav-btn" data-tab="maxdama">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>Max Dama Algos & ML</span>
+                </button>
+                <button class="nav-btn" data-tab="options">
+                    <i class="fa-solid fa-calculator"></i>
+                    <span>Options & Greeks</span>
+                </button>
+                <button class="nav-btn" data-tab="macro">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>Polymarket Macro</span>
+                </button>
+                <button class="nav-btn" data-tab="education">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Quant Academy</span>
+                </button>
+                <button class="nav-btn" data-tab="tvstreams">
+                    <i class="fa-solid fa-tv"></i>
+                    <span>Financial TV Live</span>
+                </button>
+            </nav>
+
+            <div class="sip-badge">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+                <div class="sip-info">
+                    <span class="label">Monthly SIP Allocation</span>
+                    <span class="value">₹20,000 / mo</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="page-title">Portfolio & Growth Visualizer</h1>
+                    <p id="page-subtitle">Compounding simulation, Groww SIP tracker, and Monte Carlo probability engine.</p>
+                </div>
+                <div class="header-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Live Quant Engine Active</span>
+                </div>
+            </header>
+
+            <!-- TAB 1: PORTFOLIO & SIP TRACKER -->
+            <section id="tab-portfolio" class="tab-content active">
+                <div class="grid-4">
+                    <div class="stat-card">
+                        <span class="stat-label">Monthly SIP Inflow</span>
+                        <h3 class="stat-value">₹20,000</h3>
+                        <span class="stat-meta">Groww Auto-SIP Enabled</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Projected 3-Yr Portfolio</span>
+                        <h3 class="stat-value" id="val-projected-3yr">₹8,95,000</h3>
+                        <span class="stat-meta positive">+24.3% CAGR Expected</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Estimated Wealth Gain</span>
+                        <h3 class="stat-value" id="val-wealth-gain">₹1,75,000</h3>
+                        <span class="stat-meta">Net Compound Interest</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Max Drawdown Target</span>
+                        <h3 class="stat-value">&lt; 12.5%</h3>
+                        <span class="stat-meta">Risk-Engine Monitored</span>
+                    </div>
+                </div>
+
+                <div class="grid-2 mt-4">
+                    <!-- SIP Growth Chart -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-chart-area"></i> Groww ₹20k Monthly SIP Compounding</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="sipChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Monte Carlo Simulation -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-dice-d20"></i> Monte Carlo Portfolio Trajectory (500 Paths)</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="monteCarloChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: TRADINGVIEW CHART -->
+            <section id="tab-tradingview" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-chart-candlestick"></i> TradingView Technical Analysis Widget</h3>
+                        <div class="symbol-selector">
+                            <label>Select Asset: </label>
+                            <select id="tv-symbol-select">
+                                <option value="BSE:RELIANCE">RELIANCE (NSE/BSE)</option>
+                                <option value="BSE:TCS">TCS (NSE/BSE)</option>
+                                <option value="BSE:HDFCBANK">HDFCBANK (NSE/BSE)</option>
+                                <option value="NASDAQ:NVDA">NVDA (NVIDIA US)</option>
+                                <option value="NASDAQ:AAPL">AAPL (Apple US)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="tv-widget-container" id="tradingview-container">
+                        <!-- TradingView Widget Embed -->
+                        <iframe id="tv-iframe" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=BSE:RELIANCE&interval=D&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=f1f3f6&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC" width="100%" height="550" frameborder="0"></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: FINSCREENER -->
+            <section id="tab-finscreener" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-filter"></i> FinScreener Quant Stock Screener</h3>
+                        <div class="screener-filters">
+                            <select id="screener-sector">
+                                <option value="ALL">All Sectors</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Banking">Banking</option>
+                                <option value="Energy">Energy</option>
+                                <option value="Semiconductors">Semiconductors</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="screener-table">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Company Name</th>
+                                    <th>Sector</th>
+                                    <th>Price</th>
+                                    <th>P/E Ratio</th>
+                                    <th>Beta</th>
+                                    <th>RSI (14)</th>
+                                    <th>IV Rank</th>
+                                    <th>Market Cap ($B)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: MAX DAMA ALGOS & ML -->
+            <section id="tab-maxdama" class="tab-content">
+                <div class="grid-3">
+                    <div class="panel col-span-1">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-sliders"></i> Backtest Parameters</h3>
+                        </div>
+                        <form id="backtest-form" class="form-grid">
+                            <div class="form-group">
+                                <label>Strategy Type</label>
+                                <select id="bt-strategy">
+                                    <option value="sma_cross">Max Dama SMA Crossover</option>
+                                    <option value="rsi_mean_reversion">RSI Mean Reversion</option>
+                                    <option value="bollinger_breakout">Bollinger Band Breakout</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Fast Lookback (Days)</label>
+                                <input type="number" id="bt-fast" value="10">
+                            </div>
+                            <div class="form-group">
+                                <label>Slow Lookback (Days)</label>
+                                <input type="number" id="bt-slow" value="30">
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-play"></i> Run Backtest</button>
+                        </form>
+                    </div>
+
+                    <div class="panel col-span-2">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-chart-line"></i> Backtest Equity Curve & Performance</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="backtestChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-4 mt-4" id="bt-metrics-container">
+                    <div class="stat-card">
+                        <span class="stat-label">Total Strategy Return</span>
+                        <h3 class="stat-value" id="bt-ret">+34.8%</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Sharpe Ratio</span>
+                        <h3 class="stat-value" id="bt-sharpe">1.85</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Max Drawdown</span>
+                        <h3 class="stat-value" id="bt-mdd">-8.4%</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">AI/ML Directional Signal</span>
+                        <h3 class="stat-value highlight" id="bt-ml-sig">BULLISH BUY</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: OPTIONS & GREEKS -->
+            <section id="tab-options" class="tab-content">
+                <div class="grid-3">
+                    <!-- Calculator Inputs -->
+                    <div class="panel col-span-1">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-calculator"></i> Black-Scholes Inputs</h3>
+                        </div>
+                        <form id="options-form" class="form-grid">
+                            <div class="form-group">
+                                <label>Underlying Price (S)</label>
+                                <input type="number" id="opt-S" value="100.0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Strike Price (K)</label>
+                                <input type="number" id="opt-K" value="100.0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Days to Expiration (DTE)</label>
+                                <input type="number" id="opt-DTE" value="30">
+                            </div>
+                            <div class="form-group">
+                                <label>Volatility (σ %)</label>
+                                <input type="number" id="opt-sigma" value="25.0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Risk-Free Rate (r %)</label>
+                                <input type="number" id="opt-r" value="5.0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Strategy Payoff</label>
+                                <select id="opt-strategy">
+                                    <option value="covered_call">Covered Call</option>
+                                    <option value="bull_call_spread">Bull Call Spread</option>
+                                    <option value="bear_put_spread">Bear Put Spread</option>
+                                    <option value="straddle">Long Straddle</option>
+                                    <option value="iron_condor">Iron Condor</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-calculator"></i> Calculate Option</button>
+                        </form>
+                    </div>
+
+                    <!-- Option Pricing & Greeks Output -->
+                    <div class="panel col-span-2">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-chart-area"></i> Multi-Leg Strategy Payoff Diagram</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="optionsPayoffChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2 mt-4">
+                    <div class="panel">
+                        <h3>Call Option Details</h3>
+                        <div class="greeks-grid mt-2" id="call-greeks-box">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h3>Put Option Details</h3>
+                        <div class="greeks-grid mt-2" id="put-greeks-box">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: GLOBAL MACRO & POLYMARKET -->
+            <section id="tab-macro" class="tab-content">
+                <div class="panel mb-4">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-compass"></i> Prediction Market Macro Sentiment (Polymarket & Kalshi)</h3>
+                    </div>
+                    <div class="macro-cards-grid" id="macro-cards">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: QUANT ACADEMY -->
+            <section id="tab-education" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-graduation-cap"></i> Quant Finance Education Hub</h3>
+                        <p>Curated learning modules powered by Investopedia & Khan Academy Economics.</p>
+                    </div>
+                    <div class="edu-grid mt-3" id="edu-cards">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 8: FINANCIAL TV STREAMS -->
+            <section id="tab-tvstreams" class="tab-content">
+                <div class="grid-2">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-tv"></i> CNBC Live Stream</h3>
+                            <a href="https://www.newslive.com/american/cnbc.html" target="_blank" class="btn btn-sm btn-outline"><i class="fa-solid fa-external-link"></i> Launch Fullstream</a>
+                        </div>
+                        <div class="embed-wrapper">
+                            <iframe src="https://www.newslive.com/american/cnbc.html" width="100%" height="450" frameborder="0" allowfullscreen></iframe>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-tv"></i> Bloomberg TV Live Stream</h3>
+                            <a href="https://www.livestreamy.net/bloomberg/" target="_blank" class="btn btn-sm btn-outline"><i class="fa-solid fa-external-link"></i> Launch Fullstream</a>
+                        </div>
+                        <div class="embed-wrapper">
+                            <iframe src="https://www.livestreamy.net/bloomberg/" width="100%" height="450" frameborder="0" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Application Script -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
