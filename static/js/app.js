@@ -7,23 +7,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tabMeta = {
         'portfolio': {
-            title: 'Portfolio & Growth Visualizer',
-            subtitle: 'Groww ₹20,000 monthly SIP compounding simulation, position manager & Monte Carlo engine.'
+            title: 'Institutional Fund Risk & AUM Desk',
+            subtitle: 'Long/Short exposure, leverage budgeting, stress testing & benchmark alpha simulation.'
         },
         'tradingview': {
-            title: 'TradingView Technical Analysis Lab',
-            subtitle: 'Real-time interactive candlestick charts with full technical indicators & drawing tools.'
+            title: 'TradingView Technical Analysis Terminal',
+            subtitle: 'Real-time interactive candlestick charts with multi-asset indicators & drawing tools.'
         },
         'finscreener': {
-            title: 'FinScreener Quant Stock Screener',
-            subtitle: 'Filter stocks across sectors by P/E ratio, Beta, RSI, Volatility, and Implied Volatility rank.'
+            title: 'FinScreener Quant Factor Screener',
+            subtitle: 'Filter stocks across sectors by P/E, Beta, RSI, Volatility, IV Rank, and Momentum score.'
         },
         'maxdama': {
             title: 'Max Dama Algos & AI/ML Strategy Lab',
             subtitle: 'Automated trading strategy backtester, technical crossovers, RSI mean reversion, and ML classifier.'
         },
         'options': {
-            title: 'Black-Scholes Options & Greeks Calculator',
+            title: 'Black-Scholes Options & Volatility Desk',
             subtitle: 'Analytical option pricing, Delta/Gamma/Theta/Vega Greeks solver, and multi-leg payoff visualizer.'
         },
         'macro': {
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
             subtitle: 'Curated quantitative finance modules referencing Investopedia and Khan Academy Economics.'
         },
         'tvstreams': {
-            title: 'Financial TV Live Broadcast Hub',
+            title: 'Financial TV Broadcast Hub',
             subtitle: 'Live streams for CNBC American Markets and Bloomberg Global Quant News.'
         }
     };
@@ -67,50 +67,76 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Chart.js Instances
-    let sipChartInstance = null;
+    let fundChartInstance = null;
     let monteCarloChartInstance = null;
     let backtestChartInstance = null;
     let optionsPayoffChartInstance = null;
 
     // Load Initial Data
-    loadSIPSimulation();
+    loadFundData();
     loadScreenerData();
     runBacktest();
     calculateOptionsPayoff();
     loadMacroSignals();
     loadEducationGuides();
 
-    // 1. SIP Simulation & Monte Carlo
-    async function loadSIPSimulation() {
+    // 1. Hedge Fund Portfolio & Risk Desk
+    async function loadFundData() {
         try {
-            const res = await fetch('/api/portfolio/sip_simulation', {
+            // Load Fund Summary & Stress Tests
+            const summaryRes = await fetch('/api/fund/summary');
+            const fundData = await summaryRes.json();
+            const s = fundData.summary;
+
+            document.getElementById('fund-aum-val').textContent = `$${s.fund_equity.toLocaleString()}`;
+            document.getElementById('fund-exposure').textContent = `$${(s.gross_exposure/1000).toFixed(1)}k / $${(s.net_exposure/1000).toFixed(1)}k`;
+            document.getElementById('fund-leverage').textContent = `${s.leverage_factor}x`;
+
+            // Populate Stress Tests Table
+            const stressBody = document.querySelector('#stress-table tbody');
+            stressBody.innerHTML = '';
+            fundData.stress_tests.forEach(st => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${st.name}</strong></td>
+                    <td style="color: #ef4444">${st.equity_shock_pct}%</td>
+                    <td style="color: #f59e0b">+${st.volatility_surge_pct}%</td>
+                    <td style="color: #ef4444">$${st.portfolio_impact_val.toLocaleString()}</td>
+                    <td>${st.max_drawdown_sim}%</td>
+                    <td><span class="source-tag" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">${st.status}</span></td>
+                `;
+                stressBody.appendChild(tr);
+            });
+
+            // Load Simulation Performance
+            const simRes = await fetch('/api/fund/simulation', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ monthly_sip: 20000, months: 36, annual_return: 15.0 })
+                body: JSON.stringify({ initial_aum: 20000, months: 36, annual_return: 22.0, volatility: 12.0 })
             });
-            const data = await res.json();
+            const simData = await simRes.json();
 
-            // Render SIP Chart
-            const ctxSip = document.getElementById('sipChart').getContext('2d');
-            if (sipChartInstance) sipChartInstance.destroy();
-            sipChartInstance = new Chart(ctxSip, {
+            // Render Fund Performance Chart
+            const ctxFund = document.getElementById('fundPerformanceChart').getContext('2d');
+            if (fundChartInstance) fundChartInstance.destroy();
+            fundChartInstance = new Chart(ctxFund, {
                 type: 'line',
                 data: {
-                    labels: data.sip.months.map(m => `Month ${m}`),
+                    labels: simData.fund_perf.months.map(m => `M${m}`),
                     datasets: [
                         {
-                            label: 'Total Wealth (₹)',
-                            data: data.sip.wealth,
+                            label: 'Quant Alpha Fund AUM ($)',
+                            data: simData.fund_perf.fund_aum,
                             borderColor: '#3b82f6',
                             backgroundColor: 'rgba(59, 130, 246, 0.1)',
                             fill: true,
                             tension: 0.3
                         },
                         {
-                            label: 'Amount Invested (₹)',
-                            data: data.sip.invested,
-                            borderColor: '#10b981',
-                            borderDash: [5, 5],
+                            label: 'S&P 500 Benchmark ($)',
+                            data: simData.fund_perf.benchmark_sp500,
+                            borderColor: '#94a3b8',
+                            borderDash: [4, 4],
                             fill: false
                         }
                     ]
@@ -132,25 +158,25 @@ document.addEventListener('DOMContentLoaded', () => {
             monteCarloChartInstance = new Chart(ctxMc, {
                 type: 'line',
                 data: {
-                    labels: data.monte_carlo.months.map(m => `M${m}`),
+                    labels: simData.monte_carlo.months.map(m => `M${m}`),
                     datasets: [
                         {
-                            label: '95th Percentile (Upside)',
-                            data: data.monte_carlo.p95_upside,
+                            label: '95th Percentile (Upside Target)',
+                            data: simData.monte_carlo.p95_upside,
                             borderColor: '#10b981',
                             fill: false,
                             tension: 0.3
                         },
                         {
-                            label: '50th Percentile (Median)',
-                            data: data.monte_carlo.p50_median,
+                            label: '50th Percentile (Median AUM)',
+                            data: simData.monte_carlo.p50_median,
                             borderColor: '#3b82f6',
                             fill: false,
                             tension: 0.3
                         },
                         {
-                            label: '5th Percentile (Downside Risk)',
-                            data: data.monte_carlo.p5_downside,
+                            label: '5th Percentile (Downside VaR Limit)',
+                            data: simData.monte_carlo.p5_downside,
                             borderColor: '#ef4444',
                             fill: false,
                             tension: 0.3
@@ -169,11 +195,11 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
         } catch (err) {
-            console.error('Error loading SIP simulation:', err);
+            console.error('Error loading fund data:', err);
         }
     }
 
-    // 2. FinScreener Stock Table
+    // 2. FinScreener Stock Factor Table
     async function loadScreenerData() {
         const sector = document.getElementById('screener-sector').value;
         try {
@@ -188,11 +214,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td><strong>${s.symbol}</strong></td>
                     <td>${s.name}</td>
                     <td><span class="source-tag">${s.sector}</span></td>
-                    <td>₹${s.price.toFixed(2)}</td>
+                    <td>$${s.price.toFixed(2)}</td>
                     <td>${s.pe_ratio}</td>
                     <td>${s.beta}</td>
                     <td>${s.rsi}</td>
                     <td><span style="color: ${s.iv_rank > 50 ? '#ef4444' : '#10b981'}">${s.iv_rank}%</span></td>
+                    <td><strong style="color: #3b82f6">${s.momentum_factor}</strong></td>
                     <td>$${s.market_cap_b}B</td>
                 `;
                 tbody.appendChild(tr);
@@ -218,13 +245,11 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await res.json();
 
-            // Update stats
             document.getElementById('bt-ret').textContent = `${data.backtest.total_return_pct >= 0 ? '+' : ''}${data.backtest.total_return_pct}%`;
             document.getElementById('bt-sharpe').textContent = data.backtest.sharpe_ratio;
             document.getElementById('bt-mdd').textContent = `${data.backtest.max_drawdown_pct}%`;
             document.getElementById('bt-ml-sig').textContent = data.ml_signal.signal;
 
-            // Render Chart
             const ctxBt = document.getElementById('backtestChart').getContext('2d');
             if (backtestChartInstance) backtestChartInstance.destroy();
             backtestChartInstance = new Chart(ctxBt, {
@@ -270,7 +295,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const strategy = document.getElementById('opt-strategy').value;
 
         try {
-            // Options Pricing & Greeks
             const priceRes = await fetch('/api/options/pricing', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -278,10 +302,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const priceData = await priceRes.json();
 
-            // Render Call Greeks
             const callBox = document.getElementById('call-greeks-box');
             callBox.innerHTML = `
-                <div class="greek-item"><div class="greek-label">Price</div><div class="greek-value">₹${priceData.call_price}</div></div>
+                <div class="greek-item"><div class="greek-label">Price</div><div class="greek-value">$${priceData.call_price}</div></div>
                 <div class="greek-item"><div class="greek-label">Delta (Δ)</div><div class="greek-value">${priceData.call_greeks.delta}</div></div>
                 <div class="greek-item"><div class="greek-label">Gamma (Γ)</div><div class="greek-value">${priceData.call_greeks.gamma}</div></div>
                 <div class="greek-item"><div class="greek-label">Theta (Θ)</div><div class="greek-value">${priceData.call_greeks.theta}</div></div>
@@ -289,10 +312,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="greek-item"><div class="greek-label">Rho (ρ)</div><div class="greek-value">${priceData.call_greeks.rho}</div></div>
             `;
 
-            // Render Put Greeks
             const putBox = document.getElementById('put-greeks-box');
             putBox.innerHTML = `
-                <div class="greek-item"><div class="greek-label">Price</div><div class="greek-value">₹${priceData.put_price}</div></div>
+                <div class="greek-item"><div class="greek-label">Price</div><div class="greek-value">$${priceData.put_price}</div></div>
                 <div class="greek-item"><div class="greek-label">Delta (Δ)</div><div class="greek-value">${priceData.put_greeks.delta}</div></div>
                 <div class="greek-item"><div class="greek-label">Gamma (Γ)</div><div class="greek-value">${priceData.put_greeks.gamma}</div></div>
                 <div class="greek-item"><div class="greek-label">Theta (Θ)</div><div class="greek-value">${priceData.put_greeks.theta}</div></div>
@@ -300,7 +322,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="greek-item"><div class="greek-label">Rho (ρ)</div><div class="greek-value">${priceData.put_greeks.rho}</div></div>
             `;
 
-            // Strategy Payoff Curve
             const payoffRes = await fetch('/api/options/payoff', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

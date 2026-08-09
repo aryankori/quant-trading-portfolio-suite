@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quant Command Center | LO's Trading & Portfolio Suite</title>
+    <title>Hedge Fund Quant Command Desk | LO's Trading Suite</title>
     <!-- Google Fonts & FontAwesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Chart.js & KaTeX for LaTeX formulas -->
+    <!-- Chart.js & KaTeX -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
@@ -21,37 +21,37 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="brand">
-                <i class="fa-solid fa-chart-line brand-icon"></i>
+                <i class="fa-solid fa-building-columns brand-icon"></i>
                 <div class="brand-text">
-                    <h2>QUANT HUB</h2>
-                    <span>LO's Trading Suite</span>
+                    <h2>QUANT DESK</h2>
+                    <span>LO Hedge Fund Terminal</span>
                 </div>
             </div>
 
             <nav class="nav-menu">
                 <button class="nav-btn active" data-tab="portfolio">
-                    <i class="fa-solid fa-wallet"></i>
-                    <span>Portfolio & SIP (20k)</span>
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Fund Risk & AUM Desk</span>
                 </button>
                 <button class="nav-btn" data-tab="tradingview">
                     <i class="fa-solid fa-chart-candlestick"></i>
-                    <span>TradingView Chart</span>
+                    <span>TradingView Terminal</span>
                 </button>
                 <button class="nav-btn" data-tab="finscreener">
                     <i class="fa-solid fa-filter"></i>
-                    <span>FinScreener</span>
+                    <span>FinScreener Factor Desk</span>
                 </button>
                 <button class="nav-btn" data-tab="maxdama">
-                    <i class="fa-solid fa-robot"></i>
-                    <span>Max Dama Algos & ML</span>
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>Max Dama & ML Alpha</span>
                 </button>
                 <button class="nav-btn" data-tab="options">
                     <i class="fa-solid fa-calculator"></i>
-                    <span>Options & Greeks</span>
+                    <span>Options & Volatility</span>
                 </button>
                 <button class="nav-btn" data-tab="macro">
                     <i class="fa-solid fa-globe"></i>
-                    <span>Polymarket Macro</span>
+                    <span>Polymarket Macro Feed</span>
                 </button>
                 <button class="nav-btn" data-tab="education">
                     <i class="fa-solid fa-graduation-cap"></i>
@@ -59,15 +59,15 @@
                 </button>
                 <button class="nav-btn" data-tab="tvstreams">
                     <i class="fa-solid fa-tv"></i>
-                    <span>Financial TV Live</span>
+                    <span>Financial TV Desk</span>
                 </button>
             </nav>
 
             <div class="sip-badge">
-                <i class="fa-solid fa-indian-rupee-sign"></i>
+                <i class="fa-solid fa-vault"></i>
                 <div class="sip-info">
-                    <span class="label">Monthly SIP Allocation</span>
-                    <span class="value">₹20,000 / mo</span>
+                    <span class="label">Initial Fund AUM</span>
+                    <span class="value">$20,000 Capital</span>
                 </div>
             </div>
         </aside>
@@ -77,48 +77,48 @@
             <!-- Header Bar -->
             <header class="top-header">
                 <div class="header-title">
-                    <h1 id="page-title">Portfolio & Growth Visualizer</h1>
-                    <p id="page-subtitle">Compounding simulation, Groww SIP tracker, and Monte Carlo probability engine.</p>
+                    <h1 id="page-title">Institutional Fund Risk & AUM Desk</h1>
+                    <p id="page-subtitle">Long/Short exposure, leverage budgeting, stress tests & alpha simulation.</p>
                 </div>
                 <div class="header-status">
                     <span class="status-indicator online"></span>
-                    <span class="status-text">Live Quant Engine Active</span>
+                    <span class="status-text">Hedge Fund Quant Engine Active</span>
                 </div>
             </header>
 
-            <!-- TAB 1: PORTFOLIO & SIP TRACKER -->
+            <!-- TAB 1: FUND PORTFOLIO & RISK DESK -->
             <section id="tab-portfolio" class="tab-content active">
                 <div class="grid-4">
                     <div class="stat-card">
-                        <span class="stat-label">Monthly SIP Inflow</span>
-                        <h3 class="stat-value">₹20,000</h3>
-                        <span class="stat-meta">Groww Auto-SIP Enabled</span>
+                        <span class="stat-label">Total Fund AUM</span>
+                        <h3 class="stat-value" id="fund-aum-val">$20,000</h3>
+                        <span class="stat-meta">Initial Portfolio Equity</span>
                     </div>
                     <div class="stat-card">
-                        <span class="stat-label">Projected 3-Yr Portfolio</span>
-                        <h3 class="stat-value" id="val-projected-3yr">₹8,95,000</h3>
-                        <span class="stat-meta positive">+24.3% CAGR Expected</span>
+                        <span class="stat-label">Gross / Net Exposure</span>
+                        <h3 class="stat-value" id="fund-exposure">$18.8k / $2.4k</h3>
+                        <span class="stat-meta positive">Market Neutral Tilt</span>
                     </div>
                     <div class="stat-card">
-                        <span class="stat-label">Estimated Wealth Gain</span>
-                        <h3 class="stat-value" id="val-wealth-gain">₹1,75,000</h3>
-                        <span class="stat-meta">Net Compound Interest</span>
+                        <span class="stat-label">Leverage Factor</span>
+                        <h3 class="stat-value" id="fund-leverage">0.94x</h3>
+                        <span class="stat-meta">Max Cap: 2.00x</span>
                     </div>
                     <div class="stat-card">
-                        <span class="stat-label">Max Drawdown Target</span>
-                        <h3 class="stat-value">&lt; 12.5%</h3>
-                        <span class="stat-meta">Risk-Engine Monitored</span>
+                        <span class="stat-label">95% Daily VaR Limit</span>
+                        <h3 class="stat-value" id="fund-var">$340 (1.7%)</h3>
+                        <span class="stat-meta">Stress Test Monitored</span>
                     </div>
                 </div>
 
                 <div class="grid-2 mt-4">
-                    <!-- SIP Growth Chart -->
+                    <!-- Fund AUM vs Benchmark Chart -->
                     <div class="panel">
                         <div class="panel-header">
-                            <h3><i class="fa-solid fa-chart-area"></i> Groww ₹20k Monthly SIP Compounding</h3>
+                            <h3><i class="fa-solid fa-chart-line"></i> Quant Fund AUM Growth vs S&P 500 Benchmark</h3>
                         </div>
                         <div class="chart-container">
-                            <canvas id="sipChart"></canvas>
+                            <canvas id="fundPerformanceChart"></canvas>
                         </div>
                     </div>
 
@@ -132,9 +132,33 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Stress Test Table -->
+                <div class="panel mt-4">
+                    <div class="panel-header">
+                        <h3><i class="fa-solid fa-shield-halved"></i> Institutional Stress Testing Suite (Historic Shock Scenarios)</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="stress-table">
+                            <thead>
+                                <tr>
+                                    <th>Crisis Scenario</th>
+                                    <th>Equity Shock %</th>
+                                    <th>Vol Surge %</th>
+                                    <th>P&L Impact ($)</th>
+                                    <th>Max Drawdown %</th>
+                                    <th>Risk Desk Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </section>
 
-            <!-- TAB 2: TRADINGVIEW CHART -->
+            <!-- TAB 2: TRADINGVIEW TERMINAL -->
             <section id="tab-tradingview" class="tab-content">
                 <div class="panel">
                     <div class="panel-header">
@@ -142,33 +166,33 @@
                         <div class="symbol-selector">
                             <label>Select Asset: </label>
                             <select id="tv-symbol-select">
+                                <option value="NASDAQ:NVDA">NVDA (NVIDIA US)</option>
+                                <option value="NASDAQ:AAPL">AAPL (Apple US)</option>
+                                <option value="NASDAQ:MSFT">MSFT (Microsoft US)</option>
                                 <option value="BSE:RELIANCE">RELIANCE (NSE/BSE)</option>
                                 <option value="BSE:TCS">TCS (NSE/BSE)</option>
                                 <option value="BSE:HDFCBANK">HDFCBANK (NSE/BSE)</option>
-                                <option value="NASDAQ:NVDA">NVDA (NVIDIA US)</option>
-                                <option value="NASDAQ:AAPL">AAPL (Apple US)</option>
                             </select>
                         </div>
                     </div>
                     <div class="tv-widget-container" id="tradingview-container">
-                        <!-- TradingView Widget Embed -->
-                        <iframe id="tv-iframe" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=BSE:RELIANCE&interval=D&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=f1f3f6&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC" width="100%" height="550" frameborder="0"></iframe>
+                        <iframe id="tv-iframe" src="https://s.tradingview.com/widgetembed/?frameElementId=tradingview_widget&symbol=NASDAQ:NVDA&interval=D&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=f1f3f6&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC" width="100%" height="550" frameborder="0"></iframe>
                     </div>
                 </div>
             </section>
 
-            <!-- TAB 3: FINSCREENER -->
+            <!-- TAB 3: FINSCREENER FACTOR DESK -->
             <section id="tab-finscreener" class="tab-content">
                 <div class="panel">
                     <div class="panel-header">
-                        <h3><i class="fa-solid fa-filter"></i> FinScreener Quant Stock Screener</h3>
+                        <h3><i class="fa-solid fa-filter"></i> FinScreener Quant Factor Screener</h3>
                         <div class="screener-filters">
                             <select id="screener-sector">
                                 <option value="ALL">All Sectors</option>
+                                <option value="Semiconductors">Semiconductors</option>
                                 <option value="Technology">Technology</option>
                                 <option value="Banking">Banking</option>
                                 <option value="Energy">Energy</option>
-                                <option value="Semiconductors">Semiconductors</option>
                             </select>
                         </div>
                     </div>
@@ -179,11 +203,12 @@
                                     <th>Symbol</th>
                                     <th>Company Name</th>
                                     <th>Sector</th>
-                                    <th>Price</th>
-                                    <th>P/E Ratio</th>
+                                    <th>Price ($/₹)</th>
+                                    <th>P/E</th>
                                     <th>Beta</th>
                                     <th>RSI (14)</th>
                                     <th>IV Rank</th>
+                                    <th>Momentum Score</th>
                                     <th>Market Cap ($B)</th>
                                 </tr>
                             </thead>
@@ -195,7 +220,7 @@
                 </div>
             </section>
 
-            <!-- TAB 4: MAX DAMA ALGOS & ML -->
+            <!-- TAB 4: MAX DAMA & ML ALPHA -->
             <section id="tab-maxdama" class="tab-content">
                 <div class="grid-3">
                     <div class="panel col-span-1">
@@ -253,10 +278,9 @@
                 </div>
             </section>
 
-            <!-- TAB 5: OPTIONS & GREEKS -->
+            <!-- TAB 5: OPTIONS & VOLATILITY -->
             <section id="tab-options" class="tab-content">
                 <div class="grid-3">
-                    <!-- Calculator Inputs -->
                     <div class="panel col-span-1">
                         <div class="panel-header">
                             <h3><i class="fa-solid fa-calculator"></i> Black-Scholes Inputs</h3>
@@ -296,7 +320,6 @@
                         </form>
                     </div>
 
-                    <!-- Option Pricing & Greeks Output -->
                     <div class="panel col-span-2">
                         <div class="panel-header">
                             <h3><i class="fa-solid fa-chart-area"></i> Multi-Leg Strategy Payoff Diagram</h3>
@@ -348,7 +371,7 @@
                 </div>
             </section>
 
-            <!-- TAB 8: FINANCIAL TV STREAMS -->
+            <!-- TAB 8: FINANCIAL TV DESK -->
             <section id="tab-tvstreams" class="tab-content">
                 <div class="grid-2">
                     <div class="panel">
