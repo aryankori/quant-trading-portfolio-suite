@@ -2,10 +2,10 @@
 
 A self-contained quantitative trading and risk-management engine with a Flask web
 dashboard. It implements the pricing, signal, portfolio, and risk machinery of a
-small systematic hedge-fund desk — options pricing and Greeks, technical and
+small systematic hedge-fund desk: options pricing and Greeks, technical and
 statistical-arbitrage strategies, an ML directional predictor, portfolio
 accounting with leverage, and a full risk stack (VaR/CVaR, stress tests, Monte
-Carlo) — behind a clean JSON API.
+Carlo), all behind a clean JSON API.
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-2.2%2B-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
@@ -20,21 +20,21 @@ Carlo) — behind a clean JSON API.
 
 ## Highlights
 
-- **Options pricing** — Black–Scholes for European calls/puts with continuous
+- **Options pricing**: Black-Scholes for European calls/puts with continuous
   dividend yield, the full Greek set (delta, gamma, vega, theta, rho), and
-  **implied volatility** solved by Newton–Raphson with a grid-search fallback.
-- **Signals & backtesting** — SMA/EMA, RSI, Bollinger Bands, and a
+  **implied volatility** solved by Newton-Raphson with a grid-search fallback.
+- **Signals & backtesting**: SMA/EMA, RSI, Bollinger Bands, and a
   **pairs-trading** model that estimates the hedge ratio by OLS, trades a rolling
-  z-score, and measures mean-reversion half-life via an Ornstein–Uhlenbeck fit.
+  z-score, and measures mean-reversion half-life via an Ornstein-Uhlenbeck fit.
   The backtester models slippage and transaction fees and returns an equity curve.
-- **Machine learning** — a `DirectionalPredictor` (random forest) that engineers
+- **Machine learning**: a `DirectionalPredictor` (random forest) that engineers
   momentum/volatility/SMA-distance features and predicts next-period direction.
-- **Portfolio engine** — a leverage-aware long/short book (`HedgeFundPortfolioManager`)
+- **Portfolio engine**: a leverage-aware long/short book (`HedgeFundPortfolioManager`)
   with exposure limits, cash/P&L accounting, and a fund-vs-benchmark simulator.
-- **Risk engine** — historical **VaR** and **CVaR/Expected Shortfall**, Sharpe,
+- **Risk engine**: historical **VaR** and **CVaR/Expected Shortfall**, Sharpe,
   Sortino, and Calmar ratios, maximum drawdown, scenario **stress tests**, the
   **Kelly criterion**, and a **Monte Carlo** terminal-value simulation.
-- **Web dashboard + JSON API** — a Flask app exposing every engine over HTTP.
+- **Web dashboard + JSON API**: a Flask app exposing every engine over HTTP.
 
 ## Architecture
 
@@ -77,12 +77,12 @@ Then open <http://127.0.0.1:5000>.
 | `GET`  | `/api/fund/summary`     | Current fund equity, exposure, and positions       |
 | `POST` | `/api/fund/simulation`  | Simulate fund performance vs. an S&P 500 benchmark |
 | `GET`  | `/api/screener`         | Factor-based instrument screener                   |
-| `POST` | `/api/options/pricing`  | Black–Scholes price + Greeks for an option         |
+| `POST` | `/api/options/pricing`  | Black-Scholes price + Greeks for an option         |
 | `POST` | `/api/options/payoff`   | Payoff diagram for a multi-leg strategy            |
 | `POST` | `/api/backtest`         | Run a strategy backtest, return the equity curve   |
 | `GET`  | `/api/macro_signals`    | Aggregated macro sentiment score                   |
 
-**Example — price an option and get its Greeks:**
+**Example: price an option and get its Greeks**
 
 ```bash
 curl -X POST http://127.0.0.1:5000/api/options/pricing \
@@ -96,7 +96,7 @@ curl -X POST http://127.0.0.1:5000/api/options/pricing \
 python -m unittest test_quant_suite.py -v
 ```
 
-The suite covers Black–Scholes and Greeks, the portfolio book, stress testing,
+The suite covers Black-Scholes and Greeks, the portfolio book, stress testing,
 the Max-Dama backtester, pairs trading, and the ML predictor.
 
 ## Tech stack
@@ -111,4 +111,4 @@ to make real investment decisions. Nothing here is financial advice.
 
 ## License
 
-[MIT](LICENSE) © 2026 Aryan Kori
+[MIT](LICENSE) © 2026 aryankori
