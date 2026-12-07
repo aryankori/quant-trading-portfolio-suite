@@ -12,9 +12,12 @@ Carlo), all behind a clean JSON API.
 [![NumPy](https://img.shields.io/badge/NumPy-scientific-013243?style=flat-square&logo=numpy&logoColor=white)](https://numpy.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![tests](https://github.com/aryankori/quant-trading-portfolio-suite/actions/workflows/tests.yml/badge.svg)](https://github.com/aryankori/quant-trading-portfolio-suite/actions/workflows/tests.yml)
 
 > **Educational project.** This is a modelling and engineering demonstration, not
 > investment advice and not a live trading system. See [Disclaimer](#disclaimer).
+
+![Dashboard](docs/dashboard.png)
 
 ---
 
@@ -93,7 +96,8 @@ curl -X POST http://127.0.0.1:5000/api/options/pricing \
 ## Tests
 
 ```bash
-python -m unittest test_quant_suite.py -v
+pip install -r requirements.txt pytest
+python -m pytest -q
 ```
 
 The suite covers Black-Scholes and Greeks, the portfolio book, stress testing,
