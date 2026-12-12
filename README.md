@@ -71,7 +71,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Then open <http://127.0.0.1:5000>.
+Then open <http://127.0.0.1:5000>. Set `FLASK_DEBUG=1` to enable Flask debug mode (off by default).
 
 ## API
 
@@ -93,6 +93,17 @@ curl -X POST http://127.0.0.1:5000/api/options/pricing \
   -d '{"S":100,"K":105,"T":0.5,"r":0.05,"sigma":0.25,"option_type":"call"}'
 ```
 
+Response:
+
+```json
+{
+  "call_price": 1.19,
+  "put_price": 5.76,
+  "call_greeks": {"delta": 0.2784, "gamma": 0.046837, "rho": 0.0219, "theta": -0.0438, "vega": 0.0962},
+  "put_greeks": {"delta": -0.7216, "gamma": 0.046837, "rho": -0.064, "theta": -0.0294, "vega": 0.0962}
+}
+```
+
 ## Tests
 
 ```bash
@@ -100,12 +111,13 @@ pip install -r requirements.txt pytest
 python -m pytest -q
 ```
 
-The suite covers Black-Scholes and Greeks, the portfolio book, stress testing,
-the Max-Dama backtester, pairs trading, and the ML predictor.
+The suite (11 tests) covers Black-Scholes and Greeks, the portfolio book, risk
+metrics, stress testing, Kelly sizing, Monte Carlo, the Max-Dama backtester,
+pairs trading, the ML predictor, macro signals, and a smoke test of the API.
 
 ## Tech stack
 
-Python · Flask · NumPy · SciPy · scikit-learn
+Python, Flask, NumPy, SciPy, scikit-learn
 
 ## Disclaimer
 

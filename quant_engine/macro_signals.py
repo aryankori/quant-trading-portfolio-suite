@@ -1,4 +1,3 @@
-import numpy as np
 
 def get_prediction_market_macro_signals():
     """

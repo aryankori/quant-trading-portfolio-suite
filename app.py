@@ -1,27 +1,22 @@
+import os
+
 from flask import Flask, render_template, jsonify, request
 import numpy as np
-import datetime
 
 from quant_engine.options_math import (
     black_scholes_call,
     black_scholes_put,
     calculate_greeks,
-    implied_volatility,
     calculate_strategy_payoff
 )
 from quant_engine.portfolio import HedgeFundPortfolioManager, simulate_quant_fund_performance
 from quant_engine.max_dama_algos import (
-    run_strategy_backtest,
-    pairs_trading_zscore,
-    calculate_sma,
-    calculate_rsi,
-    calculate_bollinger_bands
+    run_strategy_backtest
 )
 from quant_engine.ml_strategies import DirectionalPredictor
 from quant_engine.risk_engine import (
     calculate_portfolio_risk_metrics,
     run_hedge_fund_stress_tests,
-    kelly_criterion,
     run_monte_carlo_simulation
 )
 from quant_engine.macro_signals import get_prediction_market_macro_signals, get_educational_guides
@@ -163,4 +158,4 @@ def api_tv_streams():
     })
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=os.environ.get("FLASK_DEBUG") == "1")

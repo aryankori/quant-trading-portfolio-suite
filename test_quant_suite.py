@@ -1,11 +1,12 @@
 import unittest
 import numpy as np
-from quant_engine.options_math import black_scholes_call, black_scholes_put, calculate_greeks, implied_volatility, calculate_strategy_payoff
+from quant_engine.options_math import black_scholes_call, black_scholes_put, calculate_greeks, implied_volatility
 from quant_engine.portfolio import HedgeFundPortfolioManager, simulate_quant_fund_performance
 from quant_engine.max_dama_algos import run_strategy_backtest, pairs_trading_zscore
 from quant_engine.ml_strategies import DirectionalPredictor
 from quant_engine.risk_engine import calculate_portfolio_risk_metrics, run_hedge_fund_stress_tests, kelly_criterion, run_monte_carlo_simulation
 from quant_engine.macro_signals import get_prediction_market_macro_signals, get_educational_guides
+from app import app
 
 class TestHedgeFundQuantEngine(unittest.TestCase):
     def test_black_scholes_and_greeks(self):
@@ -56,13 +57,42 @@ class TestHedgeFundQuantEngine(unittest.TestCase):
         self.assertIn("zscore", res)
         
     def test_ml_predictor(self):
-        prices = [100 + i*0.5 + np.random.normal(0, 1) for i in range(60)]
+        rng = np.random.default_rng(42)
+        prices = [100 + i*0.5 + rng.normal(0, 1) for i in range(60)]
         predictor = DirectionalPredictor()
         train_res = predictor.train(prices)
         self.assertTrue(train_res["success"])
         
         sig = predictor.predict_next_signal(prices)
         self.assertIn("signal", sig)
+
+    def test_portfolio_risk_metrics(self):
+        returns = np.random.default_rng(0).normal(0.001, 0.01, 250)
+        m = calculate_portfolio_risk_metrics(returns)
+        for key in ("historical_var_95_pct", "cvar_expected_shortfall_pct", "sharpe_ratio", "max_drawdown_pct"):
+            self.assertIn(key, m)
+
+    def test_kelly_criterion(self):
+        self.assertAlmostEqual(kelly_criterion(0.6, 1.5), 0.3333, places=4)
+        self.assertEqual(kelly_criterion(0.3, 1.0), 0.0)
+
+    def test_monte_carlo(self):
+        res = run_monte_carlo_simulation(num_simulations=50)
+        self.assertLessEqual(res["final_downside"], res["final_median"])
+        self.assertLessEqual(res["final_median"], res["final_upside"])
+
+    def test_macro_signals(self):
+        sig = get_prediction_market_macro_signals()
+        self.assertIn("aggregate_macro_score", sig)
+        self.assertIsInstance(get_educational_guides(), list)
+
+    def test_api_smoke(self):
+        client = app.test_client()
+        self.assertEqual(client.get("/").status_code, 200)
+        self.assertEqual(client.get("/api/fund/summary").status_code, 200)
+        r = client.post("/api/options/pricing", json={"S": 100, "K": 105, "T": 0.5, "r": 0.05, "sigma": 0.25, "option_type": "call"})
+        self.assertEqual(r.status_code, 200)
+        self.assertAlmostEqual(r.get_json()["call_price"], 1.19, places=2)
 
 if __name__ == "__main__":
     unittest.main()
