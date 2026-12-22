@@ -1,118 +1,110 @@
 # Quant Trading Portfolio Suite
 
-A self-contained quantitative trading and risk-management engine with a Flask web
-dashboard. It implements the pricing, signal, portfolio, and risk machinery of a
-small systematic hedge-fund desk: options pricing and Greeks, technical and
-statistical-arbitrage strategies, an ML directional predictor, portfolio
-accounting with leverage, and a full risk stack (VaR/CVaR, stress tests, Monte
-Carlo), all behind a clean JSON API.
+A Python toolkit for learning quantitative finance: Black-Scholes options pricing and Greeks, strategy backtesting, Value at Risk and Monte Carlo simulation, with a Flask dashboard and a JSON API.
 
-[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-2.2%2B-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![NumPy](https://img.shields.io/badge/NumPy-scientific-013243?style=flat-square&logo=numpy&logoColor=white)](https://numpy.org/)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![tests](https://github.com/aryankori/quant-trading-portfolio-suite/actions/workflows/tests.yml/badge.svg)](https://github.com/aryankori/quant-trading-portfolio-suite/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Educational project.** This is a modelling and engineering demonstration, not
-> investment advice and not a live trading system. See [Disclaimer](#disclaimer).
+![Dashboard: simulated fund growth against a benchmark, Monte Carlo paths and stress tests](docs/dashboard.png)
 
-![Dashboard](docs/dashboard.png)
+> **For education only.** The dashboard runs on sample and simulated data. It does not connect to a broker, and nothing here is financial advice.
 
----
+## Why it exists
 
-## Highlights
+Options pricing, backtesting and risk metrics are usually taught one formula at a time. This project puts them in one small codebase, so you can read the formula in plain Python, call it through an API and see the result on a page.
 
-- **Options pricing**: Black-Scholes for European calls/puts with continuous
-  dividend yield, the full Greek set (delta, gamma, vega, theta, rho), and
-  **implied volatility** solved by Newton-Raphson with a grid-search fallback.
-- **Signals & backtesting**: SMA/EMA, RSI, Bollinger Bands, and a
-  **pairs-trading** model that estimates the hedge ratio by OLS, trades a rolling
-  z-score, and measures mean-reversion half-life via an Ornstein-Uhlenbeck fit.
-  The backtester models slippage and transaction fees and returns an equity curve.
-- **Machine learning**: a `DirectionalPredictor` (random forest) that engineers
-  momentum/volatility/SMA-distance features and predicts next-period direction.
-- **Portfolio engine**: a leverage-aware long/short book (`HedgeFundPortfolioManager`)
-  with exposure limits, cash/P&L accounting, and a fund-vs-benchmark simulator.
-- **Risk engine**: historical **VaR** and **CVaR/Expected Shortfall**, Sharpe,
-  Sortino, and Calmar ratios, maximum drawdown, scenario **stress tests**, the
-  **Kelly criterion**, and a **Monte Carlo** terminal-value simulation.
-- **Web dashboard + JSON API**: a Flask app exposing every engine over HTTP.
+## What is inside
 
-## Architecture
+| Area | What it does |
+|---|---|
+| Options pricing | Black-Scholes prices for European calls and puts with dividend yield, the Greeks (delta, gamma, vega, theta, rho), and implied volatility |
+| Strategies | SMA and EMA, RSI, Bollinger Bands, and pairs trading with a rolling z-score and mean-reversion half-life |
+| Backtesting | Runs a strategy over a price series with slippage and fees, and returns the equity curve |
+| Machine learning | A random forest that predicts the direction of the next period |
+| Portfolio | A long and short book with leverage and exposure limits |
+| Risk | Historical VaR and CVaR, Sharpe, Sortino and Calmar ratios, maximum drawdown, stress tests, the Kelly criterion and Monte Carlo simulation |
 
-```
-quant-trading-portfolio-suite/
-├── app.py                       # Flask app + JSON API routes
-├── quant_engine/
-│   ├── options_math.py          # Black-Scholes, Greeks, implied volatility
-│   ├── max_dama_algos.py        # SMA/EMA/RSI/Bollinger, pairs trading, backtester
-│   ├── ml_strategies.py         # DirectionalPredictor (random forest)
-│   ├── portfolio.py             # Leverage-aware long/short book + fund simulator
-│   ├── risk_engine.py           # VaR/CVaR, Sharpe/Sortino/Calmar, stress, Kelly, MC
-│   └── macro_signals.py         # Aggregated macro sentiment score
-├── templates/index.html         # Dashboard UI
-├── static/                      # CSS + JS front end
-├── test_quant_suite.py          # Unit tests across every engine
-└── requirements.txt
-```
+## Install
 
-## Quickstart
+Requirements: Python 3. CI uses Python 3.12.
 
-```bash
+```sh
 git clone https://github.com/aryankori/quant-trading-portfolio-suite.git
 cd quant-trading-portfolio-suite
-
 python -m venv .venv
-# Windows:  .venv\Scripts\activate
-# macOS/Linux:  source .venv/bin/activate
+```
 
+Activate the environment with `.venv\Scripts\activate` on Windows, or `source .venv/bin/activate` on macOS and Linux. Then:
+
+```sh
 pip install -r requirements.txt
+```
+
+## Usage
+
+```sh
 python app.py
 ```
 
-Then open <http://127.0.0.1:5000>.
+Open http://127.0.0.1:5000 for the dashboard. The app starts in Flask debug mode, so run it on your own computer only.
 
-## API
+Price an option that expires in 182 days:
 
-| Method | Endpoint                | Purpose                                            |
-| ------ | ----------------------- | -------------------------------------------------- |
-| `GET`  | `/api/fund/summary`     | Current fund equity, exposure, and positions       |
-| `POST` | `/api/fund/simulation`  | Simulate fund performance vs. an S&P 500 benchmark |
-| `GET`  | `/api/screener`         | Factor-based instrument screener                   |
-| `POST` | `/api/options/pricing`  | Black-Scholes price + Greeks for an option         |
-| `POST` | `/api/options/payoff`   | Payoff diagram for a multi-leg strategy            |
-| `POST` | `/api/backtest`         | Run a strategy backtest, return the equity curve   |
-| `GET`  | `/api/macro_signals`    | Aggregated macro sentiment score                   |
+```sh
+curl -X POST http://127.0.0.1:5000/api/options/pricing -H "Content-Type: application/json" -d '{"S":100,"K":105,"days":182,"r":0.05,"sigma":0.25}'
+```
 
-**Example: price an option and get its Greeks**
+```json
+{"call_greeks":{"delta":0.4813,"gamma":0.022574,"rho":0.2102,"theta":-0.0251,"vega":0.2814},"call_price":5.98,"put_greeks":{"delta":-0.5187,"gamma":0.022574,"rho":-0.3005,"theta":-0.0111,"vega":0.2814},"put_price":8.39}
+```
 
-```bash
-curl -X POST http://127.0.0.1:5000/api/options/pricing \
-  -H "Content-Type: application/json" \
-  -d '{"S":100,"K":105,"T":0.5,"r":0.05,"sigma":0.25,"option_type":"call"}'
+`S` is the share price, `K` the strike, `days` the time to expiry, `r` the interest rate and `sigma` the volatility. An optional `q` sets the dividend yield.
+
+### API
+
+| Method | Endpoint | What it does |
+|---|---|---|
+| `GET` | `/api/fund/summary` | Equity, exposure and stress tests of the sample fund |
+| `POST` | `/api/fund/simulation` | Simulated fund growth and Monte Carlo paths |
+| `GET` | `/api/screener` | Filters the sample stocks by sector and P/E ratio |
+| `POST` | `/api/options/pricing` | Black-Scholes prices and Greeks |
+| `POST` | `/api/options/payoff` | Payoff of an options strategy |
+| `POST` | `/api/backtest` | Backtest on a simulated price series |
+| `GET` | `/api/macro_signals` | Sample macro signals (fixed example values) |
+
+## Project structure
+
+```text
+app.py                            Flask app and API routes
+quant_engine/options_math.py      Black-Scholes, Greeks, implied volatility
+quant_engine/max_dama_algos.py    indicators, pairs trading, backtester
+quant_engine/ml_strategies.py     random forest direction model
+quant_engine/portfolio.py         long and short book, fund simulator
+quant_engine/risk_engine.py       VaR, ratios, stress tests, Kelly, Monte Carlo
+quant_engine/macro_signals.py     sample macro signals
+templates/, static/               dashboard page, CSS and JavaScript
+test_quant_suite.py               tests
 ```
 
 ## Tests
 
-```bash
-pip install -r requirements.txt pytest
+```sh
+pip install pytest
 python -m pytest -q
 ```
 
-The suite covers Black-Scholes and Greeks, the portfolio book, stress testing,
-the Max-Dama backtester, pairs trading, and the ML predictor.
+The 6 tests cover options pricing, the portfolio book, stress tests, the backtester, pairs trading and the machine learning model.
 
 ## Tech stack
 
-Python · Flask · NumPy · SciPy · scikit-learn
+- Python, Flask
+- NumPy, SciPy, scikit-learn
+- Plain HTML, CSS and JavaScript for the dashboard
 
-## Disclaimer
+## Status
 
-This project is for **education and demonstration only**. It uses simplified
-models and sample data, does not connect to any brokerage, and must not be used
-to make real investment decisions. Nothing here is financial advice.
+active. Everything above runs on sample or simulated data. There is no live market data feed.
 
-## License
+## Licence
 
-[MIT](LICENSE) © 2026 aryankori
+MIT, see [LICENSE](LICENSE).
